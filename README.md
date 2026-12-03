@@ -4,7 +4,7 @@
 
 ## 中文
 
-这里发布“服务器小助手”（NiceServer）的 Windows 安装包。
+这里发布“服务器小助手”（NiceServer）的 Windows 安装包。**下载msi即可**
 
 ### 第一次安装
 
