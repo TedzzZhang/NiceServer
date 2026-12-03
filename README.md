@@ -4,7 +4,7 @@
 
 ## 中文
 
-这里发布“服务器小助手”（NiceServer）的 Windows 安装包。源码在另一个私有仓库里。
+这里发布“服务器小助手”（NiceServer）的 Windows 安装包。
 
 ### 第一次安装
 
