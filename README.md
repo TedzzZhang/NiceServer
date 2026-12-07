@@ -6,6 +6,8 @@
 
 **[⬇ 下载最新版本](https://github.com/TedzzZhang/NiceServer/releases/latest)**：打开后在 Assets 里下载 `NiceServer-X.Y.Z-win-x64.msi`，另外两个文件是给程序校验用的，不用管。
 
+**[⬇ Download the latest version](https://github.com/TedzzZhang/NiceServer/releases/latest)**: under Assets, download `NiceServer-X.Y.Z-win-x64.msi`. The other two files are for verification only.
+
 ---
 
 ## 中文说明书
@@ -154,23 +156,148 @@
 
 ## English
 
-**服务器小助手 (NiceServer)** is a Windows desktop tool for preparing, uploading, submitting and diagnosing Abaqus PBS jobs. The UI is in Simplified Chinese. The source code lives in a separate private repository; this repository hosts the installers and the user guide.
+**服务器小助手 (NiceServer)** is a Windows desktop tool for preparing, uploading, submitting and diagnosing Abaqus PBS jobs: scan case folders, generate PBS scripts in one click, upload and submit, track job status, download results and diagnose failed runs. The source code lives in a separate private repository; this repository hosts the installers and this user guide.
 
-### Install
+The app's interface is in Simplified Chinese. This guide quotes each button or label in Chinese with an English gloss, so you can match it on screen.
 
-Download `NiceServer-X.Y.Z-win-x64.msi` from the [latest release](https://github.com/TedzzZhang/NiceServer/releases/latest) and double-click it. It installs per user (no admin rights, no network needed). Copies on 1.0.0 or 1.1.0 need to install once by hand; from 1.2.0 on, updates install automatically when the app closes.
+### Contents
 
-### Workflow
+1. [Install](#1-install)
+2. [Connect to the server](#2-connect-to-the-server)
+3. [Step 1: Scan local cases and generate PBS](#3-step-1-scan-local-cases-and-generate-pbs)
+4. [Step 2: Upload](#4-step-2-upload)
+5. [Step 3: Submit](#5-step-3-submit)
+6. [Job records: progress and results](#6-job-records-progress-and-results)
+7. [Queue, nodes and diagnosis](#7-queue-nodes-and-diagnosis)
+8. [Settings](#8-settings)
+9. [Automatic updates](#9-automatic-updates)
+10. [Data, moving to a new PC, uninstalling](#10-data-moving-to-a-new-pc-uninstalling)
+11. [FAQ](#11-faq)
 
-1. **连接 (Connect)**: enter SSH host, port, user and key or password; verify the SHA256 host fingerprint on first connect.
-2. **Step 1**: scan a local case folder, generate PBS scripts from the standard template (queue, node, cores), or edit resources of existing scripts.
-3. **Step 2**: upload in-app (preview, then upload or upload-and-submit) or via FileZilla.
-4. **Step 3**: scan the remote folder, select cases and submit. Each submission gets a local serial number recorded with its PBS job ID.
-5. **Job records**: track status and resource usage, read log evidence, download results, move remote files to a recoverable trash.
-6. **Diagnosis**: diagnose failed runs remotely or from a downloaded local copy, and copy an editable AI prompt that bundles the case info, resources, solver progress and error lines.
+### 1. Install
+
+1. Open the [latest release](https://github.com/TedzzZhang/NiceServer/releases/latest) and download `NiceServer-X.Y.Z-win-x64.msi`. The other two files are used by the app for verification; you can ignore them.
+2. Double-click the installer. It needs 64-bit Windows and installs for the current user only: **no administrator rights and no network connection are required** (Python and the SSH components are bundled).
+3. A shortcut named “服务器小助手” appears on the desktop and in the Start menu. Double-click to open it; double-clicking again brings the open window to the front.
+
+> PCs with 1.0.0 or 1.1.0 need to install a newer version by hand once. From 1.2.0 on, updates install automatically.
+
+Closing the window only stops the app on your PC. Jobs already submitted keep running under PBS on the server.
+
+### 2. Connect to the server
+
+Click **连接 (Connect)** in the top bar and enter the details you normally use for SSH:
+
+| Field | Meaning |
+|---|---|
+| 服务器地址 (Server address) | e.g. `192.168.x.x` or a host name |
+| 端口 (Port) | usually `22` |
+| SSH 用户名 (SSH user name) | your account on the server |
+| 私钥文件（可选）(Private key, optional) | pick your key file if you log in with a key |
+| 密码（可选）(Password, optional) | fill in if you log in with a password |
+
+On first connection the app shows the server's **SHA256 host fingerprint**. Check that it matches the fingerprint from your administrator, then click **确认指纹并连接 (Confirm fingerprint and connect)**. You are not asked again for the same server.
+
+Without connecting you can still scan local cases, generate and edit PBS scripts, and view or tidy your local job records.
+
+### 3. Step 1: Scan local cases and generate PBS
+
+**Scan**: enter the root folder of your local cases (or click a folder under **最近扫描 (Recent scans)**, which lists folders used in the last 7 days), then click **扫描本地 PBS (Scan local PBS)**. The app lists each case folder and its PBS script.
+
+**Generate PBS in one click**:
+
+1. Click **一键生成 PBS… (Generate PBS…)** and check the **队列 (queue)**, **节点编号 (node number)**, **核数 (cores)** and user subroutine.
+2. The node box already has the fixed prefix `node`: entering `06` means `node06`.
+3. Cases without a PBS script are ticked by default. To rewrite an existing script, check the target file name in the preview and tick overwrite; the app replaces the whole script with the standard template.
+4. If the original file changes after you preview, preview again.
+
+**Edit resources of existing PBS scripts**: tick the scripts to change. Once connected, click **扫描空闲节点 (Scan idle nodes)** and pick a node from the list; its current idle core count is filled in. You can also type values by hand. **Nothing is written until you click 保存所选 PBS (Save selected PBS).**
+
+> Keep each job in its own case folder, one INP per folder, so jobs can be submitted and tracked separately.
+
+### 4. Step 2: Upload
+
+Use either method:
+
+- **Upload in the app**: choose the remote target folder, click **预览上传 (Preview upload)** to check the file list, then choose **只上传 (Upload only)** or **上传并提交… (Upload and submit…)**.
+- **Upload with FileZilla**: click **打开 FileZilla (Open FileZilla)** in the top bar and drag your case folders into your directory on the server, one subfolder per case. The app finds FileZilla automatically; for a portable or custom install, set `filezilla.exe` under Settings.
+
+### 5. Step 3: Submit
+
+1. Click **扫描远端并去提交 (Scan remote and go to submit)**, or **扫描上次上传的文件夹 (Scan the last uploaded folder)**.
+2. Tick the cases to submit and click **提交所选算例 (Submit selected cases)**.
+3. In a batch, each item shows its own result: the job ID on success, or the reason it failed.
+
+Before each submission the app assigns a **local serial number**. When PBS returns a receipt, the job ID, serial, simulation name, server account, remote folder, PBS file and submission parameters are saved as one record. If you submit the same case again, the app asks you to check the earlier record first and gives the rerun a new serial once you confirm.
+
+If the connection drops during submission, the record is marked **回执待核对 (Receipt to be verified)** and the serial is kept. Once you find the real job ID you can register it; release the serial only after confirming by hand that the job really was not submitted.
+
+### 6. Job records: progress and results
+
+Job records are grouped by status: **全部 (All) / 已提交·进行中 (Submitted / running) / 回执待核对 (Receipt to be verified) / 求解完成 (Solved) / 异常·被拒·待确认 (Abnormal / rejected / to confirm) / 已取消 (Cancelled)**. Search by local serial, PBS job ID or simulation name; turn on **自动刷新 (Auto refresh)** to update status periodically.
+
+- **详情 (Details)**: job ID, progress, resource usage (memory, virtual memory, CPU time and walltime, from `qstat -f`), log evidence (the original sentence and the file it came from) and the result folder. Paths can be copied in one click.
+- **下载结果… (Download results…)**: for a finished job, click it in the action bar or in Details, choose a local folder, review the file list and start. For a running job you can download the current snapshot. To download several jobs at once, tick them and use **下载结果…** at the top.
+- **删除远端文件… (Delete remote files…)**: files are moved to a recycle bin on the server, `~/.abaqus_jobs_trash/`, by default. Restore or empty it under **连接 → 远端回收站 (Connect → Remote recycle bin)**.
+- **删除本地记录… (Delete local records…)**: removes entries from your local list only. Jobs and files on the server are not touched, and this works offline.
+
+### 7. Queue, nodes and diagnosis
+
+- **队列与节点 (Queue and nodes)**: click **读取队列与节点 (Read queue and nodes)** to see the server's job queue and, for each node, idle / total cores, available memory and total memory, to help pick a node.
+- **诊断 (Diagnose)**: when a job exits abnormally, the app reads the log excerpts for that job (at most the last 96 KiB of each file) and gives a verdict with the original lines and their source files, e.g. which step, which increment, and which signal ended the run.
+- **回传诊断 (Offline diagnosis)**: once results are downloaded, pick a local single-run folder and use **离线诊断本地副本 (Diagnose local copy offline)**. No server connection is needed and no ODB is opened.
+- **复制给 AI 的提示词 (Copy prompt for AI)**: after diagnosing, click **离线诊断 / 提示词 (Offline diagnosis / prompt)**. The app assembles the case info, PBS resources, resource usage, solver progress and error lines into a prompt. Edit it in **提示词（可编辑）(Prompt, editable)** if you like, copy it, and paste it into Claude, ChatGPT or another AI to help find the cause.
 
 The app does not cancel running jobs; use `qdel` on the server for that.
 
-### Release files
+### 8. Settings
 
-Each release `vX.Y.Z` contains the installer, `NiceServer-X.Y.Z.manifest.json` (version, file name, size, SHA-256) and `NiceServer-X.Y.Z.manifest.sig` (Ed25519 signature of the manifest). Installed copies verify the signature against the built-in public key, then check size and SHA-256, before installing. Signing key fingerprint: `d27ac9326315048b`.
+Click **设置 (Settings)** at the top right:
+
+- **外观模式 (Appearance)**: 跟随系统 (follow system) / 浅色模式 (light) / 深色模式 (dark).
+- **FileZilla 程序位置 (FileZilla location)**: find automatically, or point to `filezilla.exe`.
+- **更新 (Updates)**: see the current version, check for updates, turn automatic updates on or off.
+- **显示趣味语句 (Show fun quotes)**: off by default; when on, short quotes appear in empty areas and while waiting.
+
+### 9. Automatic updates
+
+From 1.2.0 on, the app checks this repository for a new version at startup and about every 6 hours after that. When it finds one:
+
+- it downloads the installer in the background and verifies the signature first;
+- it installs silently when you close the app, so the next launch runs the new version;
+- or click **新版本 X.Y.Z · 重启更新 (New version X.Y.Z · Restart to update)** in the top bar to update now; the app reopens afterwards;
+- it does not update while an upload or download is running;
+- it backs up the job record database before updating.
+
+If the lab network cannot reach GitHub, **设置 → 更新** shows why, and everything else keeps working. In that case, download the MSI on a PC with internet access and install it by hand.
+
+### 10. Data, moving to a new PC, uninstalling
+
+| Item | Location |
+|---|---|
+| Job record database | `%LOCALAPPDATA%\SoftMaterialContact\ServerJobs\jobs.sqlite3` |
+| Startup log | `%LOCALAPPDATA%\SoftMaterialContact\ServerJobs\desktop.log` |
+| Update install log | `%LOCALAPPDATA%\SoftMaterialContact\ServerJobs\updates\install.log` |
+
+- **Moving to a new PC**: close the app, then copy `jobs.sqlite3` to the same location on the new PC.
+- **Uninstalling**: in Windows **Settings → Apps**, find “服务器小助手” and choose **Uninstall**. Job records and connection settings are kept.
+
+### 11. FAQ
+
+**The host fingerprint does not match when connecting?**
+Do not connect. Ask the server administrator first: the server may have been reinstalled, or the connection may be intercepted.
+
+**A job stays at 回执待核对 (Receipt to be verified)?**
+The connection dropped during submission. Look up the real job ID on the server with `qstat`, then register it in the record.
+
+**An automatic update failed?**
+Check the reason under **设置 → 更新** and in `updates\install.log`. You can also download the latest MSI and install it by hand; your records are kept.
+
+**How do I check that a downloaded installer has not been tampered with?**
+Each release includes `.manifest.json` (version, file name, size, SHA-256) and `.manifest.sig` (Ed25519 signature). Run the command below in PowerShell; the result should match the `sha256` value in the manifest:
+
+```powershell
+(Get-FileHash .\NiceServer-X.Y.Z-win-x64.msi -Algorithm SHA256).Hash
+```
+
+Signing key fingerprint (first 16 hex digits of the SHA-256 of the raw public key): `d27ac9326315048b`. Automatic updates verify the signature and hash for you.
