@@ -86,15 +86,17 @@
 
 “作业记录”按状态分组：**全部 / 已提交·进行中 / 回执待核对 / 求解完成 / 异常·被拒·待确认 / 已取消**。可以按本地序号、PBS 作业号或仿真名搜索；打开“自动刷新”可以定时更新状态。
 
-- **详情**：查看作业号、进度、日志依据（原文句子和出处文件）和结果目录。
+- **详情**：查看作业号、进度、资源用量（内存、虚拟内存、CPU 时间、墙钟时间，来自 `qstat -f`）、日志依据（原文句子和出处文件）和结果目录；路径可以一键复制。
 - **下载结果**：已结束的作业在操作栏或详情里点“下载结果…”，选本地保存位置，预览清单后开始下载。运行中的作业可以下载当前快照。多个作业一起下载：勾选后用顶部的“下载结果…”。
 - **删除远端文件…**：默认移入服务器上的 `~/.abaqus_jobs_trash/` 回收站，可以在“连接 → 远端回收站”里还原或清空。
 - **删除本地记录…**：只从本机列表里移除，不影响服务器上的作业和文件，离线也能操作。
 
 ### 7. 队列与节点、回传诊断
 
-- **队列与节点**：点“读取队列与节点”，查看服务器作业队列和各节点空闲情况。
-- **回传诊断 / 诊断**：作业异常退出时，程序会读取这次作业相关的日志片段（每个文件最多最后 96 KiB），给出结论，并附上原文和出处文件，例如在哪一步、第几个增量、因什么信号退出。
+- **队列与节点**：点“读取队列与节点”，查看服务器作业队列，以及每个节点的“空闲 / 总核数”、可用内存和总内存，方便挑节点。
+- **诊断**：作业异常退出时，程序会读取这次作业相关的日志片段（每个文件最多最后 96 KiB），给出结论，并附上原文和出处文件，例如在哪一步、第几个增量、因什么信号退出。
+- **回传诊断（离线）**：结果已经下载到本地时，可以选中本地的单次运行目录做“离线诊断本地副本”，不需要连接服务器，也不用打开 ODB。
+- **复制给 AI 的提示词**：诊断后点“离线诊断 / 提示词”，程序会把算例信息、PBS 资源、资源用量、求解进度和报错原文整理成一段提示词。可以先在“提示词（可编辑）”里修改，再一键复制，粘贴给 Claude、ChatGPT 等 AI 帮忙分析原因。
 
 ### 8. 设置
 
@@ -164,7 +166,10 @@ Download `NiceServer-X.Y.Z-win-x64.msi` from the [latest release](https://github
 2. **Step 1**: scan a local case folder, generate PBS scripts from the standard template (queue, node, cores), or edit resources of existing scripts.
 3. **Step 2**: upload in-app (preview, then upload or upload-and-submit) or via FileZilla.
 4. **Step 3**: scan the remote folder, select cases and submit. Each submission gets a local serial number recorded with its PBS job ID.
-5. **Job records**: track status, read log evidence, download results, move remote files to a recoverable trash, diagnose failed runs.
+5. **Job records**: track status and resource usage, read log evidence, download results, move remote files to a recoverable trash.
+6. **Diagnosis**: diagnose failed runs remotely or from a downloaded local copy, and copy an editable AI prompt that bundles the case info, resources, solver progress and error lines.
+
+The app does not cancel running jobs; use `qdel` on the server for that.
 
 ### Release files
 
