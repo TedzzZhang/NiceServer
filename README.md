@@ -7,9 +7,9 @@
 | 平台 · Platform | 下载 · Download | 使用说明 · Guide |
 | --- | --- | --- |
 | Windows x64 | [最新版 · Latest MSI](https://github.com/TedzzZhang/NiceServer/releases/latest) | [中文](#windows-桌面端) · [English](#windows-desktop) |
-| Android 8.0+ | **[Niceserver 0.2.0 预览版 · Preview APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk)** | [中文](#android-手机端) · [English](#android-app) |
+| Android 8.0+ | **[Niceserver 0.3.0 预览版 · Preview APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.3.0/Niceserver-0.3.0-android.apk)** | [中文](#android-手机端) · [English](#android-app) |
 
-[Android 版本说明 · Release notes](https://github.com/TedzzZhang/NiceServer/releases/tag/android-v0.2.0) · [APK SHA-256](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk.sha256)
+[Android 版本说明 · Release notes](https://github.com/TedzzZhang/NiceServer/releases/tag/android-v0.3.0) · [APK SHA-256](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.3.0/Niceserver-0.3.0-android.apk.sha256)
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### Android 手机端
 
-**[下载签名 APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk)**，在手机上打开并按系统提示安装。需要时仅允许用于打开此文件的应用安装 APK。新版本请从本页下载并覆盖安装，Windows 的自动更新只适用于桌面端。
+**[下载签名 APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.3.0/Niceserver-0.3.0-android.apk)**，在手机上打开并按系统提示安装。需要时仅允许用于打开此文件的应用安装 APK。旧版用户请先覆盖安装 0.3.0，原有设置会保留。
 
 1. 首次打开会显示**演示数据**。点“推进演示”可体验状态变化。连接后，手机独立读取服务器，电脑无需保持开机。
 2. 打开 **设置 → 连接服务器**，填写 SSH 地址、端口、用户名、密码。点“测试连接”，向管理员核对主机 SHA-256 指纹，确认一致后再选择“保存并连接”。手机需要能访问集群。凭据由手机本机加密保存。
@@ -28,6 +28,14 @@
 进度条显示 Abaqus **当前分析步** 的进度，需要能从 `.sta` 和 `.inp` 取得有效数据。“仅文件”表示发现了求解记录，无法据此确认作业仍在运行。此类记录不会触发 PBS 状态通知。作业离开队列后缺少结束证据时显示“待确认”。
 
 前台默认每 30 秒刷新，可手动刷新或调整间隔。约每 5 分钟重新查找文件，首页手动刷新可立即重新扫描。后台通过 Android WorkManager 约每 15 分钟检查一次，网络、省电和休眠可能延迟提醒。服务器需能通过 SSH 执行 `qstat -f`，节点信息来自 `pbsnodes -a`，目录与求解文件通过 SFTP 读取。
+
+#### 手机自动更新
+
+在 **设置 → 应用更新** 查看版本、点 **立即检查**，或关闭默认开启的 **自动检查并下载**。手机进入前台时会检查，成功后 6 小时内跳过重复查询。联网时后台约每 12 小时检查一次。下载可能使用移动数据，需要能访问 GitHub。
+
+新版下载完成后会核对文件摘要、应用包名、版本和签名。点 **安装更新**，按 Android 提示确认。第一次可能需要允许 Niceserver 安装未知应用。点 **稍后** 可回到设置页继续安装。更新与作业监控互相独立。
+
+设置页下方的 **作者介绍** 里可以打开 [TedZhang 的 GitHub 主页](https://github.com/TedzzZhang)。
 
 #### 诊断与分析
 
@@ -188,7 +196,7 @@
 
 ### Android app
 
-[Download the signed APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk) for Android 8.0 or later. Open it on your phone and follow the installation prompts. If needed, allow installs only for the app opening this file. Download updates from this page and install over the existing app. The Windows updater only updates the desktop app.
+[Download the signed APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.3.0/Niceserver-0.3.0-android.apk) for Android 8.0 or later. Open it on your phone and follow the installation prompts. If needed, allow installs only for the app opening this file. Install 0.3.0 over an older signed version once to keep your settings.
 
 1. The first launch shows **演示数据** (demo data). Tap **推进演示** to try simulated events. The phone connects directly to the cluster, so the desktop app can stay closed.
 2. Open **设置 → 连接服务器** (Settings → Connect). Enter the SSH host, port, username and password. Tap **测试连接** (Test), verify the server's SHA-256 fingerprint with your administrator, then choose **保存并连接** (Save and connect). Your phone must have network access to the cluster. Credentials are encrypted on the device.
@@ -199,6 +207,14 @@
 Percentages describe the **current Abaqus step** when the corresponding `.sta` and `.inp` files provide enough data. **仅文件** (file only) entries do not confirm an active job or trigger PBS alerts. Jobs that leave the queue without a confirmed outcome show **待确认** (unconfirmed).
 
 Refresh manually or adjust the 30-second foreground interval. File discovery runs at five-minute intervals or on a manual refresh from Jobs. WorkManager checks roughly every 15 minutes in the background. Power management, sleep and network conditions may delay notifications. The app reads `qstat -f` and `pbsnodes -a` over SSH and uses SFTP for folders and solver files.
+
+#### Android updates
+
+Open **设置 → 应用更新** (Settings → App updates) to see the installed version, check now, or turn off automatic checks and downloads. The app checks on opening, with a six-hour interval after a successful check. It also checks roughly every 12 hours in the background when online. Downloads require GitHub access and may use mobile data.
+
+After the app checks the file digest, package, version and signature, tap **安装更新** and confirm installation in Android. On the first update, allow installs from Niceserver if prompted. Tap **稍后** to install later from Settings. Job monitoring works independently of app updates.
+
+See **作者介绍** (About the author) in Settings for [TedZhang’s GitHub profile](https://github.com/TedzzZhang).
 
 #### Diagnostics
 
