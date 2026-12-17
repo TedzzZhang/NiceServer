@@ -2,14 +2,14 @@
 
 [中文说明书](#中文说明书) · [English](#english)
 
-在 Windows 上准备、提交、诊断 Abaqus PBS 作业，在 Android 手机上查看作业进度、可用节点和状态通知。两端都可以直接连接服务器。
+在 Windows 上准备、提交、诊断 Abaqus PBS 作业，在 Android 手机上查看进度、分析报错、读取可用节点并接收状态通知。两端都可以直接连接服务器。
 
 | 平台 · Platform | 下载 · Download | 使用说明 · Guide |
 | --- | --- | --- |
 | Windows x64 | [最新版 · Latest MSI](https://github.com/TedzzZhang/NiceServer/releases/latest) | [中文](#windows-桌面端) · [English](#windows-desktop) |
-| Android 8.0+ | **[Niceserver 0.1.0 预览版 · Preview APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk)** | [中文](#android-手机端) · [English](#android-app) |
+| Android 8.0+ | **[Niceserver 0.2.0 预览版 · Preview APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk)** | [中文](#android-手机端) · [English](#android-app) |
 
-[Android 版本说明 · Release notes](https://github.com/TedzzZhang/NiceServer/releases/tag/android-v0.1.0) · [APK SHA-256](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk.sha256)
+[Android 版本说明 · Release notes](https://github.com/TedzzZhang/NiceServer/releases/tag/android-v0.2.0) · [APK SHA-256](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk.sha256)
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### Android 手机端
 
-**[下载签名 APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk)**，在手机上打开并按系统提示安装。需要时仅允许用于打开此文件的应用安装 APK。新版本请从本页下载并覆盖安装，Windows 的自动更新只适用于桌面端。
+**[下载签名 APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk)**，在手机上打开并按系统提示安装。需要时仅允许用于打开此文件的应用安装 APK。新版本请从本页下载并覆盖安装，Windows 的自动更新只适用于桌面端。
 
 1. 首次打开会显示**演示数据**。点“推进演示”可体验状态变化。连接后，手机独立读取服务器，电脑无需保持开机。
 2. 打开 **设置 → 连接服务器**，填写 SSH 地址、端口、用户名、密码。点“测试连接”，向管理员核对主机 SHA-256 指纹，确认一致后再选择“保存并连接”。手机需要能访问集群。凭据由手机本机加密保存。
@@ -28,6 +28,15 @@
 进度条显示 Abaqus **当前分析步** 的进度，需要能从 `.sta` 和 `.inp` 取得有效数据。“仅文件”表示发现了求解记录，无法据此确认作业仍在运行。此类记录不会触发 PBS 状态通知。作业离开队列后缺少结束证据时显示“待确认”。
 
 前台默认每 30 秒刷新，可手动刷新或调整间隔。约每 5 分钟重新查找文件，首页手动刷新可立即重新扫描。后台通过 Android WorkManager 约每 15 分钟检查一次，网络、省电和休眠可能延迟提醒。服务器需能通过 SSH 执行 `qstat -f`，节点信息来自 `pbsnodes -a`，目录与求解文件通过 SFTP 读取。
+
+#### 诊断与分析
+
+- **分析一条作业**。点 **作业 → 作业详情 → 查看诊断**。对照 PBS 记录和求解日志，区分求解完成、错误、超时、取消和证据冲突。点 **查看上下文** 核对文件名、报错原句和前后行。
+- **分析一个结果文件夹**。在底部 **诊断** 选择 **选择服务器文件夹 → 诊断此文件夹**，或点 **选择手机文件夹** 离线查看已下载的算例。请选择包含结果文件的那一层，有多个算例时再选要看的对象。单次诊断不会更换首页监控目录。
+- **分析步** 显示 Standard 或 Explicit 的最后增量、步时间和可解析的 INP 步定义。**资源** 显示当前步估时、CPU 与内存用量，可按需查询目录大小和服务器空间。未读到个人配额时会标明显示的是整个文件系统的空间。
+- **PBS 检查** 核对脚本、队列、核数、输入文件和子程序。可在 **诊断设置** 修改本站参考值与提示词模板。**预览 AI 排查提示词** 在手机本地生成可编辑的文本，默认隐藏常见标识。复制前请核对敏感信息。应用不会自动发送日志给 AI 服务。
+
+报告读取 `.sta`、`.msg`、`.dat`、`.log`、PBS 输出等文本的末尾片段。每个服务器日志最多读取 96 KiB，手机日志最多 128 KiB。手机不读取 Windows 提交前快照或 ODB 场数据。脚本被改写或多个作业可能共用同一份输出时，无法核实的文件可单独查看。请结合原始文件确认结果。独立诊断不会修改 PBS 状态或触发通知。
 
 ### Windows 桌面端
 
@@ -179,7 +188,7 @@
 
 ### Android app
 
-[Download the signed APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk) for Android 8.0 or later. Open it on your phone and follow the installation prompts. If needed, allow installs only for the app opening this file. Download updates from this page and install over the existing app. The Windows updater only updates the desktop app.
+[Download the signed APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.2.0/Niceserver-0.2.0-android.apk) for Android 8.0 or later. Open it on your phone and follow the installation prompts. If needed, allow installs only for the app opening this file. Download updates from this page and install over the existing app. The Windows updater only updates the desktop app.
 
 1. The first launch shows **演示数据** (demo data). Tap **推进演示** to try simulated events. The phone connects directly to the cluster, so the desktop app can stay closed.
 2. Open **设置 → 连接服务器** (Settings → Connect). Enter the SSH host, port, username and password. Tap **测试连接** (Test), verify the server's SHA-256 fingerprint with your administrator, then choose **保存并连接** (Save and connect). Your phone must have network access to the cluster. Credentials are encrypted on the device.
@@ -190,6 +199,15 @@
 Percentages describe the **current Abaqus step** when the corresponding `.sta` and `.inp` files provide enough data. **仅文件** (file only) entries do not confirm an active job or trigger PBS alerts. Jobs that leave the queue without a confirmed outcome show **待确认** (unconfirmed).
 
 Refresh manually or adjust the 30-second foreground interval. File discovery runs at five-minute intervals or on a manual refresh from Jobs. WorkManager checks roughly every 15 minutes in the background. Power management, sleep and network conditions may delay notifications. The app reads `qstat -f` and `pbsnodes -a` over SSH and uses SFTP for folders and solver files.
+
+#### Diagnostics
+
+- Open a job and tap **查看诊断** (View report) to compare PBS status with solver output. Check for completion, errors, timeouts, cancellations and conflicting evidence. Tap **查看上下文** for the source file, exact message and surrounding lines.
+- To inspect a case without a job record, open **诊断** (Diagnostics). Choose **选择服务器文件夹 → 诊断此文件夹** for a server folder or **选择手机文件夹** for a downloaded folder on your phone. Choose the directory containing the results, then select a case if prompted. This leaves the monitored folder unchanged.
+- **分析步** (Steps) shows the last Standard or Explicit increment, step time and available INP step definitions. **资源** (Resources) shows current-step estimates, CPU and memory readings. Request folder size and disk space on demand. If no personal quota is available, the report labels filesystem-wide figures.
+- **PBS 检查** (PBS checks) inspects the script, queue, CPU allocation, input and user subroutine. **诊断设置** lets you edit site defaults and the prompt template. **预览 AI 排查提示词** creates an editable prompt locally with common identifiers hidden by default. Review it before copying. The app does not send logs to an AI service.
+
+Reports use tails of `.sta`, `.msg`, `.dat`, `.log` and other text outputs, including numbered PBS files. Each log is limited to 96 KiB on the server or 128 KiB on the phone. The app has no Windows pre-submission snapshots and does not read ODB field data. If scripts changed or jobs may share output, inspect ambiguous files separately. Confirm the result against the original files. Standalone reports do not change PBS status or trigger notifications.
 
 ### Windows desktop
 
