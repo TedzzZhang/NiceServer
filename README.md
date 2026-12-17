@@ -2,15 +2,36 @@
 
 [中文说明书](#中文说明书) · [English](#english)
 
-在 Windows 上准备、上传、提交和诊断 Abaqus PBS 作业的桌面工具：扫描算例、一键生成 PBS 脚本、上传并提交、跟踪作业状态、下载结果、诊断异常退出。
+在 Windows 上准备、提交、诊断 Abaqus PBS 作业，在 Android 手机上查看作业进度、可用节点和状态通知。两端都可以直接连接服务器。
 
-**[⬇ 下载最新版本](https://github.com/TedzzZhang/NiceServer/releases/latest)**：打开后在 Assets 里下载 `NiceServer-X.Y.Z-win-x64.msi`，另外两个文件是给程序校验用的，不用管。
+| 平台 · Platform | 下载 · Download | 使用说明 · Guide |
+| --- | --- | --- |
+| Windows x64 | [最新版 · Latest MSI](https://github.com/TedzzZhang/NiceServer/releases/latest) | [中文](#windows-桌面端) · [English](#windows-desktop) |
+| Android 8.0+ | **[Niceserver 0.1.0 预览版 · Preview APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk)** | [中文](#android-手机端) · [English](#android-app) |
 
-**[⬇ Download the latest version](https://github.com/TedzzZhang/NiceServer/releases/latest)**: under Assets, download `NiceServer-X.Y.Z-win-x64.msi`. The other two files are for verification only.
+[Android 版本说明 · Release notes](https://github.com/TedzzZhang/NiceServer/releases/tag/android-v0.1.0) · [APK SHA-256](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk.sha256)
 
 ---
 
 ## 中文说明书
+
+### Android 手机端
+
+**[下载签名 APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk)**，在手机上打开并按系统提示安装。需要时仅允许用于打开此文件的应用安装 APK。新版本请从本页下载并覆盖安装，Windows 的自动更新只适用于桌面端。
+
+1. 首次打开会显示**演示数据**。点“推进演示”可体验状态变化。连接后，手机独立读取服务器，电脑无需保持开机。
+2. 打开 **设置 → 连接服务器**，填写 SSH 地址、端口、用户名、密码。点“测试连接”，向管理员核对主机 SHA-256 指纹，确认一致后再选择“保存并连接”。手机需要能访问集群。凭据由手机本机加密保存。
+3. 在**作业**页点 **选择文件夹**，进入服务器上的算例目录并点 **选择此文件夹**。应用按 PBS 工作目录筛选作业，自动查找求解文件时最多向下扫描 3 层。点已选目录可以更换或取消绑定。未绑定时按当前账号查看 PBS 作业。
+4. 点状态数量筛选作业，点作业查看详情、资源和可读取的日志。在**节点**页查看可用节点及空闲核数。手机端为只读工具。
+5. 在 **设置 → 系统通知** 中允许通知，按需开启开始、完成、失败、取消和进度阈值提醒。点击通知可直接打开相应作业。
+
+进度条显示 Abaqus **当前分析步** 的进度，需要能从 `.sta` 和 `.inp` 取得有效数据。“仅文件”表示发现了求解记录，无法据此确认作业仍在运行。此类记录不会触发 PBS 状态通知。作业离开队列后缺少结束证据时显示“待确认”。
+
+前台默认每 30 秒刷新，可手动刷新或调整间隔。约每 5 分钟重新查找文件，首页手动刷新可立即重新扫描。后台通过 Android WorkManager 约每 15 分钟检查一次，网络、省电和休眠可能延迟提醒。服务器需能通过 SSH 执行 `qstat -f`，节点信息来自 `pbsnodes -a`，目录与求解文件通过 SFTP 读取。
+
+### Windows 桌面端
+
+打开 [Windows 最新版](https://github.com/TedzzZhang/NiceServer/releases/latest)，从 Assets 下载 `NiceServer-X.Y.Z-win-x64.msi`。另外两个文件供桌面程序校验更新。
 
 ### 目录
 
@@ -144,7 +165,7 @@
 看“设置 → 更新”里的原因和 `updates\install.log`。也可以直接下载最新 MSI 手动安装，记录不会丢。
 
 **手动下载的安装包怎么确认没被篡改？**
-每个版本附带 `.manifest.json`（版本号、文件名、大小、SHA-256）和 `.manifest.sig`（Ed25519 签名）。在 PowerShell 里运行下面的命令，结果应与清单里的 `sha256` 一致：
+每个 Windows 版本附带 `.manifest.json`（版本号、文件名、大小、SHA-256）和 `.manifest.sig`（Ed25519 签名）。在 PowerShell 里运行下面的命令，结果应与清单里的 `sha256` 一致：
 
 ```powershell
 (Get-FileHash .\NiceServer-X.Y.Z-win-x64.msi -Algorithm SHA256).Hash
@@ -155,6 +176,24 @@
 ---
 
 ## English
+
+### Android app
+
+[Download the signed APK](https://github.com/TedzzZhang/NiceServer/releases/download/android-v0.1.0/Niceserver-0.1.0-android.apk) for Android 8.0 or later. Open it on your phone and follow the installation prompts. If needed, allow installs only for the app opening this file. Download updates from this page and install over the existing app. The Windows updater only updates the desktop app.
+
+1. The first launch shows **演示数据** (demo data). Tap **推进演示** to try simulated events. The phone connects directly to the cluster, so the desktop app can stay closed.
+2. Open **设置 → 连接服务器** (Settings → Connect). Enter the SSH host, port, username and password. Tap **测试连接** (Test), verify the server's SHA-256 fingerprint with your administrator, then choose **保存并连接** (Save and connect). Your phone must have network access to the cluster. Credentials are encrypted on the device.
+3. Under **作业** (Jobs), tap **选择文件夹** (Choose folder). Browse to a server directory and tap **选择此文件夹** (Use this folder) to filter by PBS working directory. The file search includes up to three levels of subfolders. Tap the selected directory to change or remove the filter. Without a folder the list covers your PBS account.
+4. Tap a status count to filter jobs or a job to view details, resource usage and available log excerpts. **节点** (Nodes) lists available nodes and free cores. The Android app is read-only.
+5. Under **设置 → 系统通知** (Settings → Notifications), allow notifications and select job starts, successful exits, failures, cancellations or a progress threshold. Tap an alert to open that job.
+
+Percentages describe the **current Abaqus step** when the corresponding `.sta` and `.inp` files provide enough data. **仅文件** (file only) entries do not confirm an active job or trigger PBS alerts. Jobs that leave the queue without a confirmed outcome show **待确认** (unconfirmed).
+
+Refresh manually or adjust the 30-second foreground interval. File discovery runs at five-minute intervals or on a manual refresh from Jobs. WorkManager checks roughly every 15 minutes in the background. Power management, sleep and network conditions may delay notifications. The app reads `qstat -f` and `pbsnodes -a` over SSH and uses SFTP for folders and solver files.
+
+### Windows desktop
+
+Open the [latest Windows release](https://github.com/TedzzZhang/NiceServer/releases/latest) and download `NiceServer-X.Y.Z-win-x64.msi` under Assets. The desktop app uses the two companion files to verify updates.
 
 **服务器小助手 (NiceServer)** is a Windows desktop tool for preparing, uploading, submitting and diagnosing Abaqus PBS jobs: scan case folders, generate PBS scripts in one click, upload and submit, track job status, download results and diagnose failed runs. The source code lives in a separate private repository; this repository hosts the installers and this user guide.
 
@@ -294,7 +333,7 @@ The connection dropped during submission. Look up the real job ID on the server 
 Check the reason under **设置 → 更新** and in `updates\install.log`. You can also download the latest MSI and install it by hand; your records are kept.
 
 **How do I check that a downloaded installer has not been tampered with?**
-Each release includes `.manifest.json` (version, file name, size, SHA-256) and `.manifest.sig` (Ed25519 signature). Run the command below in PowerShell; the result should match the `sha256` value in the manifest:
+Each Windows release includes `.manifest.json` (version, file name, size, SHA-256) and `.manifest.sig` (Ed25519 signature). Run the command below in PowerShell; the result should match the `sha256` value in the manifest:
 
 ```powershell
 (Get-FileHash .\NiceServer-X.Y.Z-win-x64.msi -Algorithm SHA256).Hash
